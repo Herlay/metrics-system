@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Logistics Rate Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #4f46e5; /* Indigo 600 */
+      --primary-focus: #c7d2fe; /* Indigo 200 */
+      --bg: #f3f4f6; /* Gray 100 */
+      --card: #ffffff;
+      --text-main: #111827; /* Gray 900 */
+      --text-muted: #6b7280; /* Gray 500 */
+      --border: #e5e7eb; /* Gray 200 */
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 30px 20px;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    /* 🔹 Header */
+    .header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    /* 🔹 Control Panel (Inputs) */
+    .control-panel {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      border: 1px solid var(--border);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .input-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-group input {
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .input-group input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-focus);
+    }
+
+    /* 🔹 Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card h4 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .card p {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 8px 0 0 0;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    /* 🔹 Table */
+    .table-wrapper {
+      background: var(--card);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead {
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 16px;
+      font-size: 14px;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-weight: 500;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f9fafb;
+    }
+
+    /* Alignment & Typography */
+    .text-right { text-align: right; }
+    .text-gray { color: var(--text-muted); font-weight: 400; }
+    
+    /* 🔹 Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .badge-red { background: #fee2e2; color: #991b1b; } /* Under 20% */
+    .badge-yellow { background: #fef9c3; color: #854d0e; } /* 20% - 30% */
+    .badge-green { background: #dcfce7; color: #166534; } /* Over 30% */
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🚛 Logistics Rate Dashboard</h1>
+  </div>
+
+  <div class="control-panel">
+    <div class="input-group">
+      <label for="dieselPrice">Diesel Price (₦/Litre)</label>
+      <input type="number" id="dieselPrice" value="980" placeholder="e.g. 980" />
+    </div>
+    <div class="input-group">
+      <label for="targetMargin">Target Margin (%)</label>
+      <input type="number" id="targetMargin" value="30" placeholder="e.g. 30" />
+    </div>
+    <div class="input-group">
+      <label for="search">Filter Destination</label>
+      <input type="text" id="search" placeholder="Search routes..." />
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h4>Average Margin</h4>
+      <p id="avgMargin">0%</p>
+    </div>
+    <div class="card">
+      <h4>Total Projected Profit</h4>
+      <p id="totalProfit">₦0</p>
+    </div>
+    <div class="card">
+      <h4>Highest Profit Route</h4>
+      <p id="highest">-</p>
+    </div>
+    <div class="card">
+      <h4>Lowest Profit Route</h4>
+      <p id="lowest">-</p>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th class="text-right">Litres</th>
+          <th class="text-right">Total Cost</th>
+          <th class="text-right">Current Rate</th>
+          <th class="text-right">Est. Profit</th>
+          <th class="text-right">Margin %</th>
+          <th class="text-right">Required Rate</th>
+          <th class="text-right">+Increase Needed</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// Dummy Data
+const rawData = [
+  { loading: "Lagos", destination: "Abuja", dispatch: 50000, road: 30000, litres: 400, rate: 600000 },
+  { loading: "Lagos", destination: "Kano", dispatch: 60000, road: 40000, litres: 600, rate: 900000 },
+  { loading: "Port Harcourt", destination: "Ibadan", dispatch: 40000, road: 25000, litres: 300, rate: 450000 },
+  { loading: "Warri", destination: "Kaduna", dispatch: 55000, road: 35000, litres: 500, rate: 700000 },
+  { loading: "Lagos", destination: "Enugu", dispatch: 45000, road: 28000, litres: 350, rate: 500000 }
+];
+
+function formatCurrency(num) {
+  return Number(num).toLocaleString();
+}
+
+function formatPercent(num) {
+  return num.toFixed(1) + "%";
+}
+
+function render() {
+  const diesel = +document.getElementById("dieselPrice").value;
+  const target = +document.getElementById("targetMargin").value / 100;
+  const search = document.getElementById("search").value.toLowerCase();
+
+  let data = rawData.map(r => {
+    const dieselCost = r.litres * diesel;
+    const totalCost = dieselCost + r.dispatch + r.road;
+    const profit = r.rate - totalCost;
+    const margin = (profit / r.rate) * 100;
+
+    const requiredRate = totalCost / (1 - target);
+    const rateIncrease = ((requiredRate - r.rate) / r.rate) * 100;
+
+    return {
+      ...r,
+      route: `<strong>${r.loading}</strong> <span class="text-gray">→</span> <strong>${r.destination}</strong>`,
+      totalCost,
+      profit,
+      margin,
+      requiredRate,
+      rateIncrease
+    };
+  });
+
+  if (search) {
+    data = data.filter(d =>
+      d.destination.toLowerCase().includes(search) || d.loading.toLowerCase().includes(search)
+    );
+  }
+
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  let totalProfit = 0;
+  let totalMargin = 0;
+
+  data.forEach(d => {
+    totalProfit += d.profit;
+    totalMargin += d.margin;
+
+    // Determine Badge Class
+    let badgeClass = "badge-green";
+    if (d.margin < 20) badgeClass = "badge-red";
+    else if (d.margin <= 30) badgeClass = "badge-yellow";
+
+    // Build Row
+    tbody.innerHTML += `
+      <tr>
+        <td>${d.route}</td>
+        <td class="text-right text-gray">${d.litres}L</td>
+        <td class="text-right">₦${formatCurrency(d.totalCost)}</td>
+        <td class="text-right">₦${formatCurrency(d.rate)}</td>
+        <td class="text-right">₦${formatCurrency(d.profit)}</td>
+        <td class="text-right">
+          <span class="badge ${badgeClass}">${formatPercent(d.margin)}</span>
+        </td>
+        <td class="text-right">₦${formatCurrency(d.requiredRate)}</td>
+        <td class="text-right text-gray">${formatPercent(d.rateIncrease)}</td>
+      </tr>
+    `;
+  });
+
+  const avgMargin = totalMargin / (data.length || 1);
+  const sorted = [...data].sort((a, b) => b.profit - a.profit);
+
+  // Strip HTML from the route text for the summary cards
+  const highestRoute = sorted[0] ? sorted[0].loading + " → " + sorted[0].destination : "-";
+  const lowestRoute = sorted[sorted.length - 1] ? sorted[sorted.length - 1].loading + " → " + sorted[sorted.length - 1].destination : "-";
+
+  document.getElementById("avgMargin").innerText = formatPercent(avgMargin || 0);
+  document.getElementById("totalProfit").innerText = "₦" + formatCurrency(totalProfit);
+  document.getElementById("highest").innerText = highestRoute;
+  document.getElementById("lowest").innerText = lowestRoute;
+}
+
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", render);
+});
+
+// Initial Render
+render();
+</script>
+
+</body>
+</html>
